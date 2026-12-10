@@ -1,0 +1,6 @@
+# Files the website doesn't need. Keeping them out makes uploads smaller.
+.venv/
+cache/
+output/
+tests/
+.env

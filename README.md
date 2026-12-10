@@ -2,7 +2,7 @@
 
 Search a health condition and see which completed clinical trials have **no results we can find**.
 
-> **Status:** Stage 1 (accuracy check). The website comes in Stage 2, once the script's error rate has been measured by hand.
+> **Status:** Stage 1 (accuracy check) is done; the error rate was measured by Claude, not by hand (see *Accuracy so far*). Stage 2 (the website) is built and runs locally; it has not been deployed yet.
 
 ## What it checks
 
@@ -106,6 +106,55 @@ All checks so far were done by Claude at the user's request, not by hand. Claude
 **What this means:** "no results found" here means "we could not find results", not "there are none". In these checks, about 1 in 4 trials in that group turned out to have a results paper.
 
 **Earlier check (seed 2026, before the title search):** also 2 of 20 wrong. The title search fixed 1 of those 2, and moved 4 trials into group 2, all correctly. See `output/asthma_2026-12-10_seed2026_claudecheck.csv`.
+
+## Stage 2: the website
+
+The website has two parts:
+
+- `public/`: the pages (`index.html`, `how.html`), the look (`style.css`) and the behaviour (`app.js`).
+- `api/index.py`: a small Flask app with one address, `/api/check?condition=...`, which checks a condition live.
+
+When someone searches, the page first looks for **ready-made results** in `public/data/`. Those load instantly and cover up to 200 trials. If there are none, it asks the backend to **check live**: a random sample of up to 100 trials, which takes a minute or two. Searches matching more than 10,000 trials, such as "cancer", are too broad to check live, and the page asks for something more specific. The page always says when it shows a sample.
+
+### Run it on your computer
+
+```bash
+source .venv/bin/activate
+flask --app api/index run
+```
+
+Then open http://127.0.0.1:5000 in your browser. Press Ctrl+C in the terminal to stop it.
+
+### Update the ready-made results
+
+Edit the `CONDITIONS` list in `build_site_data.py`, then run:
+
+```bash
+python build_site_data.py
+```
+
+This rewrites the files in `public/data/`. Commit them so the website uses them.
+
+### Deploy to Vercel
+
+1. Sign in at vercel.com with GitHub and choose **Add New → Project**, then import `aluinn/Missing-Evidence`.
+2. Under **Environment Variables**, add `NCBI_API_KEY` (and optionally `NCBI_EMAIL`). With a key, live checks run about 3 times faster.
+3. Click **Deploy**.
+
+`vercel.json` lets a live check run for up to 300 seconds. If your Vercel plan allows less, lower `maxDuration` there and `LIVE_MAX_TRIALS` in `website.py`.
+
+### Files at a glance
+
+| File | What it does |
+|---|---|
+| `classify.py` | The sorting rules (no internet). |
+| `fetch.py` | Talks to ClinicalTrials.gov and PubMed, with caching, rate limits and retries. |
+| `check_trials.py` | The Stage 1 script, and `run_check()`, which the website uses too. |
+| `score_checks.py` | Works out the error rate from a filled-in check sheet. |
+| `website.py` | Website limits and the data shape for the page. |
+| `build_site_data.py` | Makes the ready-made results. |
+| `api/index.py` | The website's backend. |
+| `public/` | The website's pages. |
 
 ## Tests
 
