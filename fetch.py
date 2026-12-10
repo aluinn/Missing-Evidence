@@ -21,6 +21,8 @@ from pathlib import Path
 
 import requests
 
+import classify
+
 CTGOV_URL = "https://clinicaltrials.gov/api/v2"
 PUBMED_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
 
@@ -36,7 +38,7 @@ PUBMED_WAIT_WITH_KEY = 0.12
 
 # The trial details we ask ClinicalTrials.gov for.
 CTGOV_FIELDS = ",".join([
-    "NCTId", "BriefTitle", "OverallStatus", "StudyType", "StartDate",
+    "NCTId", "BriefTitle", "OfficialTitle", "OverallStatus", "StudyType", "StartDate",
     "PrimaryCompletionDate", "EnrollmentInfo", "LeadSponsorName",
     "HasResults", "ReferencesModule",
 ])
@@ -165,6 +167,7 @@ def simplify_study(study):
     return {
         "nct_id": ident.get("nctId"),
         "title": ident.get("briefTitle", ""),
+        "official_title": ident.get("officialTitle", ""),
         "status": status.get("overallStatus"),
         "study_type": design.get("studyType"),
         "start_date": status.get("startDateStruct", {}).get("date", ""),
@@ -211,6 +214,22 @@ def search_pubmed_for_nct(nct_id):
     return data["esearchresult"]["idlist"]
 
 
+def search_pubmed_by_title(title):
+    """
+    PubMed IDs of papers whose titles contain every meaningful word of
+    `title`. This is a wide net: classify.py then keeps only papers whose
+    title is exactly the same. Returns [] for titles too short to search.
+    """
+    words = classify.title_search_words(title)
+    if not words:
+        return []
+    extra, wait = _pubmed_settings()
+    params = {"db": "pubmed", "term": " AND ".join(f"{w}[ti]" for w in words),
+              "retmode": "json", "retmax": 20, **extra}
+    data = get_json(f"{PUBMED_URL}/esearch.fcgi", params, "pubmed", wait)
+    return data["esearchresult"]["idlist"]
+
+
 def get_paper_details(pmids):
     """Title, publication types and date for each PubMed ID, 200 at a time."""
     extra, wait = _pubmed_settings()
@@ -238,23 +257,34 @@ def find_candidate_papers(trial):
     Collect every paper that might report this trial's results:
     - papers the registry links as RESULT, or as DERIVED (added automatically
       by the registry because PubMed tied them to this NCT ID);
-    - papers PubMed ties to the NCT ID.
+    - papers PubMed ties to the NCT ID;
+    - papers whose title matches the trial's title (checked in classify.py).
     Papers the registry lists as BACKGROUND are about other work, so we skip them.
 
     Returns (list of papers, lookup_failed). lookup_failed is True if
     anything went wrong. Papers found before the problem are still returned.
     """
-    where_found = {}  # PubMed ID -> how we found it
+    # PubMed ID -> (how we found it, "nct_id" or "title")
+    where_found = {}
     for ref in trial["registry_refs"]:
         if ref["pmid"] and ref["type"] in ("RESULT", "DERIVED"):
-            where_found[ref["pmid"]] = f"registry link, type {ref['type']}"
+            where_found[ref["pmid"]] = (f"registry link, type {ref['type']}", "nct_id")
 
     lookup_failed = False
     try:
         for pmid in search_pubmed_for_nct(trial["nct_id"]):
-            where_found.setdefault(pmid, "PubMed lists the NCT ID")
+            where_found.setdefault(pmid, ("PubMed lists the NCT ID", "nct_id"))
     except LookupFailed:
         lookup_failed = True
+
+    # Search by the short title and the official title (if different).
+    titles = {trial["title"], trial.get("official_title") or trial["title"]}
+    for title in titles:
+        try:
+            for pmid in search_pubmed_by_title(title):
+                where_found.setdefault(pmid, ("same title as the trial", "title"))
+        except LookupFailed:
+            lookup_failed = True
 
     if not where_found:
         return [], lookup_failed
@@ -265,8 +295,9 @@ def find_candidate_papers(trial):
         return [], True
 
     papers = []
-    for pmid, how in where_found.items():
+    for pmid, (how, match_type) in where_found.items():
         paper = details[pmid]
         paper["found_via"] = how
+        paper["match_type"] = match_type
         papers.append(paper)
     return papers, lookup_failed

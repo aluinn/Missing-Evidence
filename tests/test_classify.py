@@ -210,3 +210,65 @@ def test_parse_date_handles_the_shapes_the_apis_use():
     assert parse_date("2019", fill="end") == date(2019, 12, 31)
     assert parse_date("") is None
     assert parse_date("not a date") is None
+
+
+# --- Title matching -----------------------------------------------------------
+
+from classify import normalize_title, title_search_words, titles_match
+
+LONG_TITLE = "Vitamin D Regulates the Expression of Glucocorticoid Receptors in Blood of Severe Asthmatic Patients"
+
+
+def test_normalize_title_ignores_case_and_punctuation():
+    assert normalize_title("Vitamin D: A Trial.") == "vitamin d a trial"
+
+
+def test_short_generic_title_is_not_searched():
+    # Only 4 meaningful words: too generic to search safely.
+    assert title_search_words("Pilot of Lifestyle and Asthma Intervention") == []
+
+
+def test_long_title_gives_search_words_without_small_words():
+    words = title_search_words(LONG_TITLE)
+    assert "the" not in words and "of" not in words and "d" not in words
+    assert "glucocorticoid" in words
+
+
+def test_exact_title_match_ignores_case_and_full_stop():
+    trial = make_trial(title=LONG_TITLE)
+    assert titles_match(trial, LONG_TITLE.upper() + ".")
+
+
+def test_official_title_can_match_too():
+    trial = make_trial(title="Short name", official_title=LONG_TITLE)
+    assert titles_match(trial, LONG_TITLE)
+
+
+def test_similar_but_different_title_does_not_match():
+    trial = make_trial(title=LONG_TITLE)
+    assert not titles_match(trial, LONG_TITLE + ": a randomised trial")
+
+
+def test_exact_title_paper_goes_in_group_2():
+    trial = make_trial(title=LONG_TITLE)
+    paper = make_paper(title=LONG_TITLE + ".", match_type="title", found_via="same title as the trial")
+    assert classify_trial(trial, [paper], lookup_failed=False)["group"] == GROUP_PUBLICATION
+
+
+def test_inexact_title_paper_does_not_count():
+    trial = make_trial(title=LONG_TITLE)
+    paper = make_paper(title="Vitamin D and glucocorticoid receptors in severe asthma: a review of patients' blood",
+                       match_type="title")
+    assert classify_trial(trial, [paper], lookup_failed=False)["group"] == GROUP_NONE
+
+
+def test_exact_title_protocol_paper_still_does_not_count():
+    trial = make_trial(title=LONG_TITLE)
+    paper = make_paper(title=LONG_TITLE, match_type="title", pub_types=["Clinical Trial Protocol"])
+    assert classify_trial(trial, [paper], lookup_failed=False)["group"] == GROUP_NONE
+
+
+def test_exact_title_paper_before_completion_does_not_count():
+    trial = make_trial(title=LONG_TITLE)
+    paper = make_paper(title=LONG_TITLE, match_type="title", pub_date="2018/01/01 00:00")
+    assert classify_trial(trial, [paper], lookup_failed=False)["group"] == GROUP_NONE

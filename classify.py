@@ -25,6 +25,7 @@ A paper is a plain dictionary, for example:
         "pub_types": ["Journal Article", "Randomized Controlled Trial"],
         "pub_date": "2020/03/01 00:00",
         "found_via": "PubMed lists the NCT ID",
+        "match_type": "nct_id",                  # or "title" (found by title search)
     }
 """
 
@@ -64,6 +65,56 @@ PROTOCOL_TITLE_PATTERNS = [
     r"\bdesign of (a|an|the)\b",
     r"\bbaseline characteristics\b",
 ]
+
+
+# Small common words that don't help a title search.
+STOP_WORDS = {
+    "and", "the", "for", "with", "from", "into", "that", "this", "are", "was",
+    "were", "its", "than", "via", "versus", "who", "not", "but",
+}
+
+# A trial title needs at least this many meaningful words before we search
+# PubMed for it. Shorter titles are too generic and could match unrelated papers.
+MIN_TITLE_WORDS = 5
+
+
+# ---------------------------------------------------------------------------
+# Titles
+# ---------------------------------------------------------------------------
+
+def normalize_title(text):
+    """
+    Make a title easy to compare: lowercase, punctuation turned into spaces,
+    extra spaces removed. "Vitamin D: A Trial." becomes "vitamin d a trial".
+    """
+    text = re.sub(r"[^a-z0-9]+", " ", (text or "").lower())
+    return text.strip()
+
+
+def title_search_words(title):
+    """
+    The meaningful words of a title: at least 3 letters long, and not a
+    small common word. Returns an empty list if there are too few of them
+    to search safely.
+    """
+    words = [w for w in normalize_title(title).split()
+             if len(w) >= 3 and w.isalpha() and w not in STOP_WORDS]
+    if len(words) < MIN_TITLE_WORDS:
+        return []
+    return words
+
+
+def titles_match(trial, paper_title):
+    """
+    True if the paper's title is exactly the same as the trial's short
+    title or its official title (ignoring capitals and punctuation), and the
+    title is long enough to be distinctive.
+    """
+    paper = normalize_title(paper_title)
+    for trial_title in (trial.get("title"), trial.get("official_title")):
+        if title_search_words(trial_title) and paper == normalize_title(trial_title):
+            return True
+    return False
 
 
 # ---------------------------------------------------------------------------
@@ -186,8 +237,9 @@ def classify_trial(trial, papers, lookup_failed):
     Put one trial into exactly one group.
 
     trial         -- the trial dictionary (see the top of this file)
-    papers        -- candidate papers: ones the registry links, plus ones
-                     PubMed connects to the trial's NCT ID
+    papers        -- candidate papers: ones the registry links, ones PubMed
+                     connects to the trial's NCT ID, and ones found by
+                     searching PubMed for the trial's title
     lookup_failed -- True if any lookup for this trial went wrong
 
     Returns a dictionary: {"group": ..., "reason": ..., "result_pmids": [...]}.
@@ -212,6 +264,11 @@ def classify_trial(trial, papers, lookup_failed):
     found_pmids = []
     rejected = []     # descriptions of papers that don't count, and why
     for paper in papers:
+        # The title search casts a wide net. A paper found that way only
+        # counts if its title is exactly the trial's title; other hits are
+        # skipped without comment, since they're usually unrelated.
+        if paper.get("match_type") == "title" and not titles_match(trial, paper.get("title")):
+            continue
         counts, why = is_results_paper(paper, trial.get("primary_completion_date"))
         label = f"PMID {paper['pmid']} ({paper.get('found_via', 'found')})"
         if counts:
