@@ -66,9 +66,9 @@ python check_trials.py "asthma"
 
 This writes three files to `output/`:
 
-- `asthma_<date>.csv`: every checked trial, with its group, the reason, sponsor, dates, participant numbers and links.
-- `asthma_<date>_summary.json`: totals of trials and participants per group, and whether a random sample was used.
-- `asthma_<date>_handcheck.csv`: 20 random trials for you to check by hand.
+- `asthma_<date>_seed<N>.csv`: every checked trial, with its group, the reason, sponsor, dates, participant numbers and links.
+- `asthma_<date>_seed<N>_summary.json`: totals of trials and participants per group, and whether a random sample was used.
+- `asthma_<date>_seed<N>_handcheck.csv`: 20 random trials for you to check by hand.
 
 If more than 200 trials match, a random 200 are checked. To repeat exactly the same sample, use the seed the script prints: `--seed 2026`. API answers are cached in `cache/` for 7 days.
 
@@ -87,7 +87,7 @@ For each row in the hand-check CSV:
 Type 1, 2 or 3 in the `your_group` column, and add anything useful to `your_notes`. Then run:
 
 ```bash
-python score_checks.py output/asthma_<date>_handcheck.csv
+python score_checks.py output/asthma_<date>_seed<N>_handcheck.csv
 ```
 
 This prints how often the script was wrong. It shows separately how often it said "no results found" when results exist. The result is saved as `..._score.json`.
@@ -96,7 +96,7 @@ This prints how often the script was wrong. It shows separately how often it sai
 
 **Asthma, 10 December 2026, 20 random trials.** The user asked Claude to do the 20 checks, so they were not done by hand. Claude searched PubMed by author and topic, and searched the web.
 
-- **First version (NCT ID only):** wrong for 2 of 20 trials (10%). Both times it said "no results found" when a results paper exists. See `output/asthma_2026-12-10_claudecheck.csv`.
+- **First version (NCT ID only):** wrong for 2 of 20 trials (10%). Both times it said "no results found" when a results paper exists. See `output/asthma_2026-12-10_seed2026_claudecheck.csv`.
 - **Title search added afterwards:** fixes 1 of those 2. Across the full sample of 200 it moved 4 trials into group 2, and all 4 matches were checked and are correct.
 
 The fix was designed after seeing these errors, so re-scoring the same 20 trials would flatter it. A fresh random sample needs checking. Claude's checks also use similar sources to the script, so the true error rate may be higher.

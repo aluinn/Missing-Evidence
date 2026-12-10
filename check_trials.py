@@ -11,9 +11,9 @@ What it does:
 2. If there are more than --max (default 200), picks that many at random.
 3. Puts each trial in one group (see classify.py for the rules).
 4. Saves three files in the output/ folder:
-     <condition>_<date>.csv            one row per trial, with links
-     <condition>_<date>_summary.json   totals, and whether it was a sample
-     <condition>_<date>_handcheck.csv  20 random trials for checking by hand
+     <condition>_<date>_seed<N>.csv            one row per trial, with links
+     <condition>_<date>_seed<N>_summary.json   totals, and whether it was a sample
+     <condition>_<date>_seed<N>_handcheck.csv  20 random trials for checking by hand
 """
 
 import argparse
@@ -117,7 +117,7 @@ def main():
     # --- Save the files ---
     OUTPUT_FOLDER.mkdir(exist_ok=True)
     slug = re.sub(r"[^a-z0-9]+", "-", args.condition.lower()).strip("-")
-    stem = OUTPUT_FOLDER / f"{slug}_{today.isoformat()}"
+    stem = OUTPUT_FOLDER / f"{slug}_{today.isoformat()}_seed{seed}"
 
     columns = ["nct_id", "group", "reason", "title", "sponsor", "start_date",
                "primary_completion_date", "enrollment", "enrollment_type",
