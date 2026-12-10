@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How this works and where it fails · Missing Evidence</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Missing Evidence</a>
+    <nav><a href="/">Search</a></nav>
+  </header>
+
+  <main class="prose">
+    <h1>How this works and where it fails</h1>
+
+    <p>Missing Evidence asks one question about each clinical trial: <em>can we find its results?</em>
+      It does not judge whether results exist, why they might be missing, or who is responsible.
+      A trial with no results found may well have results we couldn't find.</p>
+
+    <h2>Which trials are included</h2>
+    <p>For the condition you search, we take trials from ClinicalTrials.gov that are:</p>
+    <ul>
+      <li><strong>interventional</strong> (testing a treatment or other intervention),</li>
+      <li>marked <strong>Completed</strong>, and</li>
+      <li>past their <strong>primary completion date by more than 12 months</strong>, which gives time for results to appear.</li>
+    </ul>
+    <p>If more trials match than we can check, we check a <strong>random sample</strong>. The results page always says
+      when it is showing a sample. Totals are then for the sample only, not every trial.
+      Ready-made conditions use a sample of 200. Live searches use 100, so they finish in about a minute.
+      Very broad searches (more than 10,000 trials) can't be checked live.</p>
+
+    <h2>How each trial is sorted</h2>
+    <p>Each trial goes into exactly one group, checked in this order:</p>
+    <table>
+      <tr><th>Group</th><th>What it means</th></tr>
+      <tr><td><span class="key key-lit"></span> Results on the registry</td>
+        <td>ClinicalTrials.gov has a results section for the trial.</td></tr>
+      <tr><td><span class="key key-lit"></span> Publication found</td>
+        <td>No registry results, but we found a paper reporting results. The paper must be tied to the trial in one of these ways:
+          the registry links it as results; PubMed records the trial's ID (NCT number) against it; the ID is in its title or abstract;
+          or its title is exactly the same as the trial's.</td></tr>
+      <tr><td><span class="key key-dark"></span> No results found</td>
+        <td>We found neither. This is not proof that there are no results.</td></tr>
+      <tr><td><span class="key key-hollow"></span> Could not check</td>
+        <td>A lookup failed (for example, a website didn't answer). We never count these as "no results found".</td></tr>
+    </table>
+
+    <p>Some papers don't count as results:</p>
+    <ul>
+      <li>study protocols and design papers, recognised by PubMed's "Clinical Trial Protocol" label or by title wording such as
+        "study protocol" or "rationale and design";</li>
+      <li>reviews, systematic reviews, meta-analyses, editorials, comments and errata;</li>
+      <li>papers published before the trial's primary completion date.</li>
+    </ul>
+
+    <h2>How accurate is it?</h2>
+    <p>We picked 20 trials at random from an asthma search (10 December 2026) and checked each one more thoroughly.
+      We searched PubMed by investigator, drug and topic, and searched the wider web.</p>
+    <p><strong>Error rate: 2 of 20 trials (10%) were in the wrong group.</strong></p>
+    <ul>
+      <li>Results on the registry: 8 of 8 correct.</li>
+      <li>Publication found: 4 of 4 correct.</li>
+      <li>No results found: 6 of 8 correct. Each of the other 2 had a results paper that doesn't mention the trial's ID
+        and has a different title from the trial.</li>
+    </ul>
+    <p>An earlier check of 20 different trials, before we added title matching, also found 2 errors of the same kind.
+      Across both checks, <strong>about 1 in 4 trials marked "no results found" turned out to have a results paper</strong>.</p>
+    <p><strong>Who did the checks:</strong> these checks were done by Claude, an AI assistant, at the project owner's request.
+      They were not done by a person. They used broader searches than the tool itself, but similar sources (PubMed and web search),
+      so they may miss the same papers the tool misses. The true error rate may be higher than 10%.
+      The data for every check is in the <a href="https://github.com/aluinn/Missing-Evidence/tree/main/output">project's output folder</a>.</p>
+
+    <h2>Where it fails</h2>
+    <ul>
+      <li><strong>Papers that don't mention the trial.</strong> If a results paper never gives the trial's ID and its title
+        differs from the trial's, we miss it. This was the cause of every error we found.</li>
+      <li><strong>Only PubMed is searched.</strong> Results in conference abstracts, preprints, theses, company websites,
+        regulators' documents or journals that PubMed doesn't index are not found.</li>
+      <li><strong>Other registries are not checked.</strong> Results posted only on another registry, such as the EU Clinical Trials Register,
+        are not found.</li>
+      <li><strong>The registry can be wrong or out of date.</strong> We rely on its status, dates and participant numbers.
+        Participant numbers are the registry's enrolment figures, and some are estimates.</li>
+      <li><strong>Protocol detection reads titles.</strong> An unusually worded protocol title could be counted as results.</li>
+      <li><strong>Samples vary.</strong> A different random sample can give somewhat different totals.</li>
+    </ul>
+
+    <h2>What it does not say</h2>
+    <p>"No results found" does not mean a trial is unpublished, and it says nothing about why results might be missing.
+      There are many innocent reasons we might not find results. We don't make claims about any sponsor or investigator.</p>
+
+    <h2>Data and code</h2>
+    <p>Trial data comes from the <a href="https://clinicaltrials.gov/data-api/api">ClinicalTrials.gov API (version 2)</a>,
+      and paper data from <a href="https://www.ncbi.nlm.nih.gov/books/NBK25501/">PubMed's E-utilities</a>.
+      The sorting rules are in <a href="https://github.com/aluinn/Missing-Evidence/blob/main/classify.py">classify.py</a>,
+      with tests, in the <a href="https://github.com/aluinn/Missing-Evidence">open-source code</a>.</p>
+  </main>
+
+  <footer class="site-footer">
+    Data from <a href="https://clinicaltrials.gov">ClinicalTrials.gov</a> and
+    <a href="https://pubmed.ncbi.nlm.nih.gov">PubMed</a>.
+  </footer>
+</body>
+</html>

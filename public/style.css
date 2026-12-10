@@ -1,0 +1,113 @@
+/* Missing Evidence: one stylesheet for every page. */
+
+:root {
+  --bg: #11161f;
+  --panel: #1a212d;
+  --line: #2c3544;
+  --text: #e8ecf2;
+  --muted: #9aa5b5;
+  --lit: #ffc94d;          /* a dot with results found */
+  --lit-glow: rgba(255, 201, 77, 0.45);
+  --dark: #3a4352;         /* a dot with no results found */
+  --link: #8cc4ff;
+  --focus: #ffffff;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+a { color: var(--link); }
+
+main, .site-header, .site-footer { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+
+.site-header {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+  padding-top: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--line);
+}
+.brand { color: var(--text); font-weight: 700; text-decoration: none; letter-spacing: 0.02em; }
+
+h1 { font-size: 1.9rem; line-height: 1.2; margin: 36px 0 12px; }
+h2 { font-size: 1.4rem; margin: 32px 0 8px; }
+h3 { font-size: 1.05rem; margin: 0 0 4px; }
+
+.intro p { color: var(--muted); max-width: 60ch; }
+
+/* Little dots used in sentences, to explain the colours. */
+.key { display: inline-block; width: 11px; height: 11px; border-radius: 50%; vertical-align: -1px; }
+.key-lit { background: var(--lit); box-shadow: 0 0 6px var(--lit-glow); }
+.key-dark { background: var(--dark); }
+.key-hollow { border: 2px solid var(--muted); }
+
+.search { display: flex; gap: 8px; margin: 20px 0 8px; max-width: 520px; }
+.search input {
+  flex: 1; padding: 11px 14px; font-size: 1rem; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--text);
+}
+.search button, .ready-made button {
+  padding: 11px 20px; font-size: 1rem; border-radius: 8px; border: 0;
+  background: var(--lit); color: #1a1400; font-weight: 600; cursor: pointer;
+}
+.ready-made { font-size: 0.95rem; color: var(--muted); }
+.ready-made button {
+  padding: 3px 10px; font-size: 0.9rem; margin-left: 4px;
+  background: transparent; color: var(--link); border: 1px solid var(--line);
+}
+
+.status { color: var(--muted); min-height: 1.5em; }
+.status.error { color: #ff9b8f; }
+
+.sample-note {
+  background: var(--panel); border-left: 4px solid var(--lit);
+  padding: 10px 14px; border-radius: 4px; max-width: 75ch;
+}
+
+.layout { display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start; margin-top: 20px; }
+@media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
+
+.group { margin-bottom: 26px; }
+.group-totals { color: var(--muted); font-size: 0.95rem; margin: 0 0 10px; }
+.group-note { color: var(--muted); font-size: 0.9rem; margin: -6px 0 10px; }
+
+.dots { display: flex; flex-wrap: wrap; gap: 7px; }
+
+/* Each dot is a button, so it works with a keyboard too. */
+.dot {
+  width: 16px; height: 16px; border-radius: 50%; padding: 0; border: 0; cursor: pointer;
+  transition: transform 0.1s;
+}
+.dot:hover { transform: scale(1.35); }
+.dot:focus-visible, .dot.selected { outline: 2px solid var(--focus); outline-offset: 2px; }
+.dot.lit { background: var(--lit); box-shadow: 0 0 7px var(--lit-glow); }
+.dot.dark { background: var(--dark); }
+.dot.hollow { background: transparent; border: 2px solid var(--muted); }
+
+.details {
+  position: sticky; top: 16px; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 10px; padding: 18px;
+}
+.details-empty { color: var(--muted); margin: 0; }
+.details dl { margin: 12px 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 0.95rem; }
+.details dt { color: var(--muted); }
+.details dd { margin: 0; }
+.details ul { padding-left: 18px; margin: 6px 0 0; }
+.details .reason { font-size: 0.9rem; color: var(--muted); }
+.badge { display: inline-block; font-size: 0.85rem; padding: 2px 8px; border-radius: 999px; background: var(--line); }
+
+.caveat { color: var(--muted); font-size: 0.95rem; max-width: 75ch; margin-top: 30px; }
+
+.site-footer { color: var(--muted); font-size: 0.9rem; padding-top: 30px; padding-bottom: 40px; }
+
+/* The "How this works" page. */
+.prose { max-width: 72ch; }
+.prose table { border-collapse: collapse; margin: 12px 0; }
+.prose th, .prose td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Missing Evidence</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Missing Evidence</a>
+    <nav><a href="/how.html">How this works and where it fails</a></nav>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1>Which completed clinical trials have results we can find?</h1>
+      <p>Search a health condition. Each dot is one completed trial that finished more than 12 months ago.
+        A <span class="key key-lit" aria-hidden="true"></span> lit dot means we found results.
+        A <span class="key key-dark" aria-hidden="true"></span> dark dot means we didn't.</p>
+
+      <form id="search-form" class="search" role="search">
+        <label for="condition" class="visually-hidden">Health condition</label>
+        <input id="condition" name="condition" type="search" placeholder="e.g. asthma"
+               minlength="2" maxlength="100" required autocomplete="off">
+        <button type="submit">Search</button>
+      </form>
+      <p id="ready-made" class="ready-made" hidden>Ready now: <span id="ready-made-links"></span></p>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+
+    <section id="results" hidden>
+      <h2 id="results-title"></h2>
+      <p id="sample-note" class="sample-note"></p>
+
+      <div class="layout">
+        <div id="groups" class="groups"></div>
+        <aside id="details" class="details" aria-live="polite">
+          <p class="details-empty">Click a dot to see that trial's details.</p>
+        </aside>
+      </div>
+
+      <p class="caveat">
+        <strong>"No results found"</strong> means our method couldn't find results, not that none exist.
+        When we checked samples more thoroughly, about 1 in 4 trials in that group did have a results paper.
+        <a href="/how.html">Read how this works and where it fails.</a>
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    Data from <a href="https://clinicaltrials.gov">ClinicalTrials.gov</a> and
+    <a href="https://pubmed.ncbi.nlm.nih.gov">PubMed</a>.
+    <a href="https://github.com/aluinn/Missing-Evidence">Source code</a>.
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
