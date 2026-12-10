@@ -23,10 +23,11 @@ Each trial goes into exactly one group:
 
 ### What counts as a "publication found"
 
-A paper counts if it is tied to the trial's NCT ID in one of these ways:
+A paper counts if it is tied to the trial in one of these ways:
 
 - the registry links it as a RESULT, or as DERIVED (the registry added it automatically), or
-- PubMed records the NCT ID against it, or the NCT ID appears in its title or abstract.
+- PubMed records the NCT ID against it, or the NCT ID appears in its title or abstract, or
+- its title is **exactly** the same as the trial's short or official title, ignoring capitals and punctuation. To avoid false matches, the title search only runs for titles with at least 5 meaningful words.
 
 A paper does **not** count if:
 
@@ -38,7 +39,7 @@ All these rules live in [`classify.py`](classify.py), and [`tests/`](tests/) che
 
 ### Known weaknesses
 
-- **Papers that never mention the NCT ID are missed.** These are more common for older trials and some journals. This is probably the main reason a trial ends up wrongly in group 3.
+- **Papers that never mention the NCT ID and have a different title from the trial are missed.** This is the main reason a trial ends up wrongly in group 3. (The title search only catches papers whose title is identical to the trial's.)
 - Only PubMed is searched. Results in conference abstracts, preprints, theses or other databases are not found.
 - The protocol check reads titles, so an unusually worded protocol title can slip through.
 
@@ -90,6 +91,15 @@ python score_checks.py output/asthma_<date>_handcheck.csv
 ```
 
 This prints how often the script was wrong. It shows separately how often it said "no results found" when results exist. The result is saved as `..._score.json`.
+
+## Accuracy so far
+
+**Asthma, 10 December 2026, 20 random trials.** The user asked Claude to do the 20 checks, so they were not done by hand. Claude searched PubMed by author and topic, and searched the web.
+
+- **First version (NCT ID only):** wrong for 2 of 20 trials (10%). Both times it said "no results found" when a results paper exists. See `output/asthma_2026-12-10_claudecheck.csv`.
+- **Title search added afterwards:** fixes 1 of those 2. Across the full sample of 200 it moved 4 trials into group 2, and all 4 matches were checked and are correct.
+
+The fix was designed after seeing these errors, so re-scoring the same 20 trials would flatter it. A fresh random sample needs checking. Claude's checks also use similar sources to the script, so the true error rate may be higher.
 
 ## Tests
 
