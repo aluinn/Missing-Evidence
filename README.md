@@ -94,12 +94,18 @@ This prints how often the script was wrong. It shows separately how often it sai
 
 ## Accuracy so far
 
-**Asthma, 10 December 2026, 20 random trials.** The user asked Claude to do the 20 checks, so they were not done by hand. Claude searched PubMed by author and topic, and searched the web.
+All checks so far were done by Claude at the user's request, not by hand. Claude searched PubMed by author and topic, and searched the web. Claude uses similar sources to the script, so the true error rate may be higher.
 
-- **First version (NCT ID only):** wrong for 2 of 20 trials (10%). Both times it said "no results found" when a results paper exists. See `output/asthma_2026-12-10_seed2026_claudecheck.csv`.
-- **Title search added afterwards:** fixes 1 of those 2. Across the full sample of 200 it moved 4 trials into group 2, and all 4 matches were checked and are correct.
+**Current error rate: 2 of 20 trials wrong (10%)**, from a fresh random sample of asthma trials (seed 7, 10 December 2026), run with the title search:
 
-The fix was designed after seeing these errors, so re-scoring the same 20 trials would flatter it. A fresh random sample needs checking. Claude's checks also use similar sources to the script, so the true error rate may be higher.
+- Results on registry: 8 of 8 correct.
+- Publication found: 4 of 4 correct.
+- No results found: 6 of 8 correct. In the other 2, a results paper exists. It doesn't mention the NCT ID, and its title differs from the trial's.
+- See `output/asthma_2026-12-10_seed7_claudecheck.csv`.
+
+**What this means:** "no results found" here means "we could not find results", not "there are none". In these checks, about 1 in 4 trials in that group turned out to have a results paper.
+
+**Earlier check (seed 2026, before the title search):** also 2 of 20 wrong. The title search fixed 1 of those 2, and moved 4 trials into group 2, all correctly. See `output/asthma_2026-12-10_seed2026_claudecheck.csv`.
 
 ## Tests
 

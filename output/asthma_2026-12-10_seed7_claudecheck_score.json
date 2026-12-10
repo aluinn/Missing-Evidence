@@ -1,0 +1,23 @@
+{
+  "rows_compared": 20,
+  "mistakes": 2,
+  "error_rate": 0.1,
+  "said_no_results_but_results_exist": 2,
+  "script_could_not_check": 0,
+  "rows_left_blank": 0,
+  "mistake_details": [
+    {
+      "nct_id": "NCT02635334",
+      "script_said": "3. No results found",
+      "you_found": "2. Publication found",
+      "notes": "Script missed it: PMID 28428890 (Columbo, Asthma Res Pract 2017); title close to but not identical to the trial's; no NCT ID"
+    },
+    {
+      "nct_id": "NCT00503659",
+      "script_said": "3. No results found",
+      "you_found": "2. Publication found",
+      "notes": "Script missed it: PMID 19596563 (Schulze, Zielen et al., Respir Med 2009) compares the two methacholine methods in 52 young adults; different title; no NCT ID"
+    }
+  ],
+  "hand_check_file": "asthma_2026-12-10_seed7_claudecheck.csv"
+}
