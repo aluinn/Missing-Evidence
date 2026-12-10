@@ -1,0 +1,32 @@
+{
+  "condition": "asthma",
+  "run_date": "2026-12-10",
+  "completed_on_or_before": "2025-12-10",
+  "matching_trials": 2461,
+  "is_sample": true,
+  "trials_checked": 200,
+  "trials_skipped": 0,
+  "random_seed": 2026,
+  "ctgov_api": {
+    "apiVersion": "2.0.5",
+    "dataTimestamp": "2026-12-09T10:00:05"
+  },
+  "totals": {
+    "1. Results on registry": {
+      "trials": 65,
+      "participants": 29350
+    },
+    "2. Publication found": {
+      "trials": 36,
+      "participants": 18398
+    },
+    "3. No results found": {
+      "trials": 99,
+      "participants": 16241
+    },
+    "Could not check": {
+      "trials": 0,
+      "participants": 0
+    }
+  }
+}

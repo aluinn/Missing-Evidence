@@ -1,0 +1,23 @@
+{
+  "rows_compared": 20,
+  "mistakes": 2,
+  "error_rate": 0.1,
+  "said_no_results_but_results_exist": 2,
+  "script_could_not_check": 0,
+  "rows_left_blank": 0,
+  "mistake_details": [
+    {
+      "nct_id": "NCT04443387",
+      "script_said": "3. No results found",
+      "you_found": "2. Publication found",
+      "notes": "Script missed it: results paper PMID 34395637 (J Immunol Res 2021), same title and sponsor group; does not cite the NCT ID"
+    },
+    {
+      "nct_id": "NCT01895478",
+      "script_said": "3. No results found",
+      "you_found": "2. Publication found",
+      "notes": "Script missed it: results paper PMID 24219842 (J Asthma 2014), RCT of PACCI-ED at Brown/Rhode Island; does not cite the NCT ID"
+    }
+  ],
+  "hand_check_file": "asthma_2026-12-10_claudecheck.csv"
+}
