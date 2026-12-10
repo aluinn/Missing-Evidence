@@ -1,0 +1,103 @@
+# Missing Evidence
+
+Search a health condition and see which completed clinical trials have **no results we can find**.
+
+> **Status:** Stage 1 (accuracy check). The website comes in Stage 2, once the script's error rate has been measured by hand.
+
+## What it checks
+
+It includes only trials that are:
+
+- **interventional** (testing a treatment, not just observing),
+- marked **Completed** on ClinicalTrials.gov, and
+- past their **primary completion date by more than 12 months**.
+
+Each trial goes into exactly one group:
+
+| Group | Meaning |
+|---|---|
+| 1. Results on registry | Results are posted on ClinicalTrials.gov. |
+| 2. Publication found | No registry results, but a paper reporting results is tied to the trial's NCT ID. |
+| 3. No results found | We found neither. This does **not** mean results don't exist, only that this method didn't find them. |
+| Could not check | A lookup failed, so we make no claim either way. |
+
+### What counts as a "publication found"
+
+A paper counts if it is tied to the trial's NCT ID in one of these ways:
+
+- the registry links it as a RESULT, or as DERIVED (the registry added it automatically), or
+- PubMed records the NCT ID against it, or the NCT ID appears in its title or abstract.
+
+A paper does **not** count if:
+
+- PubMed tags it as a *Clinical Trial Protocol*, *Review*, *Systematic Review*, *Meta-Analysis*, *Editorial*, *Comment* or *Erratum*, or
+- its title reads like a protocol or design paper ("study protocol", "rationale and design", "baseline characteristics" and so on), or
+- it was published before the trial's primary completion date.
+
+All these rules live in [`classify.py`](classify.py), and [`tests/`](tests/) checks them.
+
+### Known weaknesses
+
+- **Papers that never mention the NCT ID are missed.** These are more common for older trials and some journals. This is probably the main reason a trial ends up wrongly in group 3.
+- Only PubMed is searched. Results in conference abstracts, preprints, theses or other databases are not found.
+- The protocol check reads titles, so an unusually worded protocol title can slip through.
+
+## Setup (once)
+
+You need Python 3.10 or newer.
+
+```bash
+git clone https://github.com/aluinn/Missing-Evidence.git
+cd Missing-Evidence
+python3 -m venv .venv            # make a private box for this project's libraries
+source .venv/bin/activate        # step into it (do this in every new terminal)
+pip install -r requirements.txt  # install the libraries
+cp .env.example .env             # then add your NCBI API key to .env (optional)
+```
+
+Get a free NCBI API key from your NCBI account settings (API Key Management). Without a key the script still works, just about 3 times slower on PubMed. **Never commit `.env`.** It's already listed in `.gitignore`.
+
+## Stage 1: run a check
+
+```bash
+python check_trials.py "asthma"
+```
+
+This writes three files to `output/`:
+
+- `asthma_<date>.csv`: every checked trial, with its group, the reason, sponsor, dates, participant numbers and links.
+- `asthma_<date>_summary.json`: totals of trials and participants per group, and whether a random sample was used.
+- `asthma_<date>_handcheck.csv`: 20 random trials for you to check by hand.
+
+If more than 200 trials match, a random 200 are checked. To repeat exactly the same sample, use the seed the script prints: `--seed 2026`. API answers are cached in `cache/` for 7 days.
+
+## Checking by hand
+
+For each row in the hand-check CSV:
+
+1. Open the `registry_url`. Does the page have a **Results** tab with posted results? If yes, the answer is **1**.
+2. If not, search for a paper reporting the trial's results. Look further than the script does:
+   - open the `pubmed_search_url` (PubMed searched for the NCT ID),
+   - search PubMed **and** Google Scholar for the trial's title, drug name and sponsor.
+
+   If you find a results paper (not a protocol or design paper), the answer is **2**.
+3. If you find nothing, the answer is **3**.
+
+Type 1, 2 or 3 in the `your_group` column, and add anything useful to `your_notes`. Then run:
+
+```bash
+python score_checks.py output/asthma_<date>_handcheck.csv
+```
+
+This prints how often the script was wrong. It shows separately how often it said "no results found" when results exist. The result is saved as `..._score.json`.
+
+## Tests
+
+```bash
+pytest
+```
+
+## Data sources
+
+- [ClinicalTrials.gov API v2](https://clinicaltrials.gov/data-api/api)
+- [NCBI E-utilities (PubMed)](https://www.ncbi.nlm.nih.gov/books/NBK25501/)
