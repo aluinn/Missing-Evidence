@@ -1,0 +1,16 @@
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+
+# Saved API answers (can be rebuilt any time)
+cache/
+
+# Python's private box of libraries, and its temporary files
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Mac clutter
+.DS_Store
