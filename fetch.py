@@ -26,7 +26,12 @@ import classify
 CTGOV_URL = "https://clinicaltrials.gov/api/v2"
 PUBMED_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
 
-CACHE_FOLDER = Path(__file__).parent / "cache"
+# On Vercel the only folder we're allowed to write to is /tmp. Elsewhere,
+# the cache lives in a "cache" folder next to this file.
+if os.environ.get("VERCEL"):
+    CACHE_FOLDER = Path("/tmp/missing-evidence-cache")
+else:
+    CACHE_FOLDER = Path(__file__).parent / "cache"
 CACHE_MAX_AGE = timedelta(days=7)
 
 # Seconds to wait between requests to each website. ClinicalTrials.gov asks
@@ -99,7 +104,7 @@ def get_json(url, params, site, wait_seconds):
             time.sleep(2 ** (attempt + 1))  # wait 2, then 4, then 8 seconds
             continue
 
-        CACHE_FOLDER.mkdir(exist_ok=True)
+        CACHE_FOLDER.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps({"saved_at": datetime.now().isoformat(), "data": data}))
         return data
 
@@ -115,16 +120,13 @@ def get_ctgov_version():
     return get_json(f"{CTGOV_URL}/version", {}, "ctgov", CTGOV_WAIT)
 
 
-def find_trial_ids(condition, cutoff_date):
+def _search_params(condition, cutoff_date):
     """
-    Return the NCT IDs of every trial that matches the condition, is
-    interventional and Completed, and finished on or before cutoff_date.
-
-    The registry search lets us filter on all of these, so only matching
-    trials come back. We ask for IDs only here, because it's quick. Each
-    page holds up to 1,000.
+    The registry search for: this condition, interventional, Completed,
+    and finished on or before cutoff_date. The registry filters on all of
+    these, so only matching trials come back.
     """
-    params = {
+    return {
         "query.cond": condition,
         "filter.overallStatus": "COMPLETED",
         "filter.advanced": (
@@ -132,8 +134,22 @@ def find_trial_ids(condition, cutoff_date):
             f"AREA[PrimaryCompletionDate]RANGE[MIN, {cutoff_date.isoformat()}]"
         ),
         "fields": "NCTId",
-        "pageSize": 1000,
     }
+
+
+def count_trials(condition, cutoff_date):
+    """How many trials match, without downloading them. One quick request."""
+    params = dict(_search_params(condition, cutoff_date), pageSize=1, countTotal="true")
+    data = get_json(f"{CTGOV_URL}/studies", params, "ctgov", CTGOV_WAIT)
+    return data.get("totalCount", 0)
+
+
+def find_trial_ids(condition, cutoff_date):
+    """
+    Return the NCT IDs of every matching trial (see _search_params).
+    We ask for IDs only here, because it's quick. Each page holds up to 1,000.
+    """
+    params = dict(_search_params(condition, cutoff_date), pageSize=1000)
     ids = []
     while True:
         data = get_json(f"{CTGOV_URL}/studies", params, "ctgov", CTGOV_WAIT)
